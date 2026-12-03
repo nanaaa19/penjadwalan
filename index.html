@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimasi Penjadwalan PSIK 2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--beige-50:#fbf8f2;--beige-100:#f4eee3;--beige-200:#ebe2d1;--sand:#d9cbb2;
+--lilac-50:#f2eefb;--lilac-100:#e4dcf6;--lilac-200:#d1c5ee;--lilac-400:#a592dc;--lilac-600:#7561bd;--lilac-800:#4a3b84;
+--ink:#2b2340;--muted:#6a6180;--ok:#4d8564;--okbg:#e2eedf;--bad:#a9435a;--badbg:#f4dde1;
+--head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--beige-100);color:var(--ink);font:15px/1.55 var(--body)}
+main{max-width:1120px;margin:0 auto;padding:20px 18px 48px}
+h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-.01em}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center;background:var(--lilac-100);border-radius:32px;padding:34px 38px;margin-bottom:22px}
+.hero h1{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.05;font-weight:700;color:var(--lilac-800)}
+.hero p{margin:14px 0 18px;max-width:46ch;color:#4a4163;font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--beige-50);color:var(--lilac-800);border-radius:999px;padding:4px 13px;font-weight:600;font-size:.82rem}
+.motif{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:290px;margin-left:auto;width:100%}
+.motif i{display:block;aspect-ratio:1/.8;border-radius:11px;border:1.5px dashed var(--lilac-200)}
+.motif i.f{border:0;opacity:0;animation:pop .5s ease forwards}
+.motif .a{background:var(--lilac-400)}.motif .b{background:var(--beige-50)}.motif .c{background:var(--lilac-200)}.motif .d{background:var(--sand)}.motif .e{background:var(--lilac-600)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.motif i.f{animation:none;opacity:1}}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(290px,340px) 1fr;gap:22px;align-items:start}
+.layout>*{min-width:0}
+.panel{background:var(--beige-50);border-radius:24px;padding:20px 22px;box-shadow:0 1px 0 var(--beige-200),0 10px 30px -18px rgba(74,59,132,.35)}
+aside.panel{position:sticky;top:16px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-family:var(--head);font-weight:700;font-size:1rem;color:var(--lilac-800);padding:0;margin-bottom:8px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f1{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--beige-100);border:1.5px solid var(--beige-200);border-radius:12px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--lilac-400);outline-offset:2px}
+.switch{flex-direction:row;align-items:flex-start;gap:10px;background:var(--lilac-50);border-radius:14px;padding:11px 13px;color:var(--ink);font-size:.84rem;margin-bottom:16px}
+.switch input{width:auto;margin-top:3px;accent-color:var(--lilac-600)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:10px 20px;border:2px solid var(--lilac-800);background:var(--lilac-800);color:var(--beige-50);transition:background .15s,transform .15s}
+button:hover{background:var(--lilac-600);border-color:var(--lilac-600)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:wait}
+button.ghost{background:transparent;color:var(--lilac-800)}button.ghost:hover{background:var(--lilac-100);border-color:var(--lilac-800)}
+#go{width:100%;font-size:1.02rem;padding:13px}
+.status{display:block;margin-top:8px;color:var(--muted);font-size:.85rem;min-height:1.2em}
+/* hasil */
+.empty{border:2px dashed var(--lilac-200);border-radius:24px;padding:46px 28px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--lilac-800);font-size:1.3rem;margin-bottom:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}@media (max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--lilac-50);border-radius:18px;padding:12px 14px}.tile b{display:block;font:700 1.7rem/1.1 var(--head);color:var(--lilac-800)}
+.tile span{font-size:.78rem;color:var(--muted)}.tile.good{background:var(--okbg)}.tile.good b{color:var(--ok)}.tile.warn{background:var(--badbg)}.tile.warn b{color:var(--bad)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.note{background:var(--beige-200);border-radius:999px;padding:4px 12px;font-size:.8rem}
+.panel h3{font-size:1.1rem;color:var(--lilac-800);margin-bottom:10px}
+svg{width:100%;height:auto;display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button{padding:6px 16px;background:transparent;color:var(--lilac-800);border-color:var(--lilac-200)}
+.tabs button.on{background:var(--lilac-800);color:var(--beige-50);border-color:var(--lilac-800)}
+.sc{overflow-x:auto;border-radius:16px}
+table{border-collapse:separate;border-spacing:4px;width:100%;font-size:.78rem;min-width:640px;table-layout:fixed}tbody th,thead th:first-child{width:92px}
+th,td{padding:6px 8px;text-align:left;vertical-align:top;border-radius:10px}
+th{background:transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+thead th{color:var(--lilac-800);font-family:var(--head);font-size:.86rem}
+td{background:var(--beige-100)}td.c{color:var(--ink)}td b{display:block;font-weight:600}td small{color:#554c6e;font-size:.72rem}
+.banner{border-radius:16px;padding:11px 15px;margin-top:14px;font-size:.88rem}
+.banner.ok{background:var(--okbg);color:#2f5f45}.banner.bad{background:var(--badbg);color:#7c2b3f}.banner ul{margin:6px 0 0;padding-left:18px}
+.banner.plain{background:var(--beige-200);color:var(--ink)}
+/* pohon */
+.seg{display:inline-flex;background:var(--beige-200);border-radius:999px;padding:4px;gap:2px;margin-bottom:16px}
+.seg button{background:transparent;color:var(--muted);border:0;padding:7px 18px}.seg button.on{background:var(--lilac-800);color:var(--beige-50)}
+.seg button:hover:not(.on){background:var(--lilac-100);color:var(--lilac-800)}
+.pane[hidden]{display:none}.pane .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.pane .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pane img{max-width:100%;border-radius:16px;background:#fff;margin-top:14px}
+section.trees{margin-top:22px}
+@media (max-width:880px){.hero{grid-template-columns:1fr;padding:26px 24px}.motif{margin:0;max-width:240px}.layout{grid-template-columns:1fr}aside.panel{position:static}}
+</style></head><body><main>
+<header class="hero">
+ <div>
+  <h1>Optimasi Penjadwalan Mata Kuliah</h1>
+  <p>Susun jadwal kuliah PSIK angkatan 2024 tanpa bentrok dosen, ruangan, dan kelas, lalu bandingkan hasil tiap algoritma.</p>
+  <div class="chips"><span class="chip">Algoritma Genetika</span><span class="chip">Hill Climbing</span><span class="chip">PSIK 2024</span></div>
+ </div>
+ <div class="motif" aria-hidden="true">
+  <i class="f a" style="animation-delay:.05s"></i><i></i><i class="f c" style="animation-delay:.15s"></i><i class="f b" style="animation-delay:.25s"></i><i></i>
+  <i></i><i class="f e" style="animation-delay:.35s"></i><i class="f d" style="animation-delay:.45s"></i><i></i><i class="f c" style="animation-delay:.55s"></i>
+  <i class="f b" style="animation-delay:.65s"></i><i></i><i class="f a" style="animation-delay:.75s"></i><i class="f c" style="animation-delay:.85s"></i><i class="f d" style="animation-delay:.95s"></i>
+  <i></i><i class="f d" style="animation-delay:1.05s"></i><i></i><i class="f e" style="animation-delay:1.15s"></i><i class="f b" style="animation-delay:1.25s"></i>
+ </div>
+</header>
+
+<div class="layout">
+<aside class="panel">
+ <fieldset><legend>Pengaturan umum</legend><div class="f2">
+  <label class="f1">Blok<select id="blok">{% for b in bloks %}<option value="{{ b }}">Blok {{ b }}</option>{% endfor %}</select></label>
+  <label class="f1">Metode<select id="metode"><option value="GA">Algoritma Genetika</option><option value="HC">Hill Climbing</option><option value="GAHC" selected>GA + Hill Climbing</option></select></label>
+  <label>Seed<input id="seed" type="number" value="1"></label>
+ </div></fieldset>
+ <fieldset><legend>Algoritma Genetika</legend><div class="f2">
+  <label>Populasi<input id="pop_size" type="number" value="{{ defaults.pop_size }}"></label>
+  <label>Generasi<input id="generations" type="number" value="{{ defaults.generations }}"></label>
+  <label>Crossover rate<input id="crossover_rate" type="number" step="0.05" value="{{ defaults.crossover_rate }}"></label>
+  <label>Mutation rate<input id="mutation_rate" type="number" step="0.01" value="{{ defaults.mutation_rate }}"></label>
+ </div></fieldset>
+ <fieldset><legend>Hill Climbing</legend><div class="f2">
+  <label>Iterasi HC<input id="hc_iter" type="number" value="{{ defaults.hc_iter }}"></label>
+  <label>Iterasi setelah GA<input id="hc_iter_after_ga" type="number" value="{{ defaults.hc_iter_after_ga }}"></label>
+  <label class="f1">Berhenti dini (iterasi tanpa perbaikan)<input id="hc_no_improve" type="number" value="{{ defaults.hc_no_improve }}"></label>
+ </div></fieldset>
+ {% if has_final %}<label class="switch"><input type="checkbox" id="acuan" checked><span>Pakai jadwal acuan (mode acuan). Hasil dibuat semirip mungkin dengan jadwal acuan, dan bentrok diperbaiki.</span></label>{% endif %}
+ <button id="go">Generate jadwal</button><span class="status" id="st"></span>
+</aside>
+
+<div>
+ <div class="empty" id="empty"><h2>Belum ada jadwal</h2><p>Atur parameter di samping, lalu klik Generate jadwal. Hasilnya muncul di sini.</p></div>
+ <section class="panel" id="res" hidden><h3>Hasil</h3><div id="sum"></div><div id="chart"></div></section>
+ <section class="panel" id="sch" hidden style="margin-top:22px"><h3>Jadwal mingguan</h3><div class="tabs" id="tabs"></div><div class="sc" id="tbl"></div><div id="conf"></div></section>
+</div>
+</div>
+
+<section class="panel trees">
+ <div class="seg" role="tablist"><button class="on" data-pane="pane_hc" role="tab">Pohon pencarian Hill Climbing</button><button data-pane="pane_lin" role="tab">Pohon keturunan GA + HC</button></div>
+ <div class="pane" id="pane_hc">
+  <div class="row"><label>Kelas<select id="t_kelas"><option>24A</option><option selected>24B</option><option>24C</option><option>24D</option></select></label>
+  <label>Seed<input id="t_seed" type="number" value="126"></label>
+  <label>Jumlah level<input id="t_lv" type="number" value="6"></label></div>
+  <div class="acts"><button id="t_go">Tampilkan pohon</button><button id="t_all" class="ghost">Tampilkan 24A–24D (seed otomatis)</button><span class="status" id="t_st"></span></div>
+  <img id="tree" alt="Pohon pencarian Hill Climbing" hidden><div id="tree_all"></div>
+ </div>
+ <div class="pane" id="pane_lin" hidden>
+  <div class="row"><label>Kelas<select id="k_kelas"><option value="">Semua kelas (gabungan)</option><option>24A</option><option>24B</option><option>24C</option><option>24D</option></select></label>
+  <label>Seed<input id="k_seed" type="number" value="1"></label>
+  <label>Kedalaman leluhur<input id="k_depth" type="number" value="3" min="1" max="4"></label>
+  <label>Populasi<input id="k_pop" type="number" value="30"></label>
+  <label>Generasi<input id="k_gens" type="number" value="15"></label></div>
+  <div class="acts"><button id="k_go">Tampilkan pohon keturunan</button><button id="k_all" class="ghost">Tampilkan gabungan + 24A–24D</button><span class="status" id="k_st"></span></div>
+  <img id="lin" alt="Pohon keturunan jadwal" hidden><div id="lin_all"></div>
+ </div>
+</section>
+</main><script>
+const DAYS=["Senin","Selasa","Rabu","Kamis","Jumat"],$=i=>document.getElementById(i);
+const TONES=["#dcd2f3","#d6def3","#ebdfc9","#f1d9de","#d9e6d6","#e7d3ea"];
+const tone=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return TONES[h%TONES.length]};
+let D=null,K="24A";
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.pane)});
+$("go").onclick=async()=>{$("st").textContent="Memproses…";$("go").disabled=true;
+try{
+const body={blok:+$("blok").value,metode:$("metode").value,seed:+$("seed").value,acuan:!!($("acuan")&&$("acuan").checked)};
+["pop_size","generations","crossover_rate","mutation_rate","hc_iter","hc_iter_after_ga","hc_no_improve"].forEach(k=>body[k]=$(k).value);
+const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+D=await r.json();$("st").textContent="";show()}
+catch(e){$("st").textContent="Gagal memproses. Cek pesan di terminal."}
+$("go").disabled=false};
+$("t_go").onclick=()=>{const im=$("tree");$("t_st").textContent="Memuat…";
+im.onload=()=>{$("t_st").textContent="";im.hidden=false};im.onerror=()=>$("t_st").textContent="Gagal memuat (cek terminal)";
+im.src=`/pohon.png?blok=${$("blok").value}&kelas=${$("t_kelas").value}&seed=${$("t_seed").value}&levels=${$("t_lv").value}&t=${Date.now()}`};
+$("k_go").onclick=()=>{const im=$("lin");$("k_st").textContent="Memproses…";
+im.onload=()=>{$("k_st").textContent="";im.hidden=false};im.onerror=()=>$("k_st").textContent="Gagal memuat (cek terminal)";
+im.src=`/turunan.png?blok=${$("blok").value}&seed=${$("k_seed").value}&depth=${$("k_depth").value}&pop=${$("k_pop").value}&gens=${$("k_gens").value}&kelas=${$("k_kelas").value}&t=${Date.now()}`};
+$("t_all").onclick=()=>{$("tree").hidden=true;$("tree_all").innerHTML=["24A","24B","24C","24D"].map(k=>`<img alt="Pohon ${k}" src="/pohon.png?blok=${$("blok").value}&kelas=${k}&seed=auto&levels=${$("t_lv").value}">`).join("")};
+$("k_all").onclick=()=>{$("lin").hidden=true;$("lin_all").innerHTML=["","24A","24B","24C","24D"].map(k=>`<img alt="Pohon keturunan ${k||"gabungan"}" src="/turunan.png?blok=${$("blok").value}&kelas=${k}&seed=${$("k_seed").value}&depth=${$("k_depth").value}&pop=${$("k_pop").value}&gens=${$("k_gens").value}">`).join("")};
+function show(){$("empty").hidden=true;$("res").hidden=$("sch").hidden=false;
+const nm=D.has_final?"jadwal acuan":"jadwal awal (acak)";
+const tile=(l,v,c="")=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`;
+$("sum").innerHTML=`<div class="tiles">${tile("Cost(x)",D.cost,D.cost===0?"good":"")}${tile("Fitness",D.fitness.toFixed(4))}${tile("Pelanggaran hard",D.hard,D.hard===0?"good":"warn")}${tile("Penalti soft S(x)",D.soft)}${D.acuan?tile("Penalti perubahan R(x)",D.penalti_perubahan)+tile("Objektif F(x)",D.objektif):""}${tile("Waktu",D.seconds+" s")}${tile("Iterasi HC",D.iterations)}</div>
+<div class="notes"><span class="note">Pembanding, ${nm}: cost ${D.baseline.cost} (hard ${D.baseline.hard}, soft ${D.baseline.soft})</span>${D.has_final?`<span class="note">Kesamaan hari+jam ${D.kesamaan.waktu.toFixed(1)}%</span><span class="note">Kesamaan hari+jam+ruang ${D.kesamaan.lengkap.toFixed(1)}% (${D.kesamaan.sama_lengkap}/${D.kesamaan.n} sesi)</span><span class="note">Mode ${D.acuan?"acuan":"murni"}</span>`:""}</div>`;
+const h=D.history,f=v=>Math.log10(v+1),mx=Math.max(...h.map(f))||1,n=Math.max(h.length-1,1);
+const pts=h.map((v,i)=>[14+572*i/n,140-118*f(v)/mx]),ln=pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "),a=pts[0],z=pts[pts.length-1];
+$("chart").innerHTML=`<svg viewBox="0 0 600 170" role="img" aria-label="Grafik konvergensi cost"><polygon points="14,140 ${ln} ${z[0].toFixed(1)},140" fill="var(--lilac-100)"/><polyline fill="none" stroke="var(--lilac-600)" stroke-width="2.5" stroke-linejoin="round" points="${ln}"/><line x1="14" x2="586" y1="140" y2="140" stroke="var(--sand)"/><circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="var(--lilac-800)"/><circle cx="${z[0]}" cy="${z[1]}" r="4.5" fill="var(--lilac-800)"/><text x="${a[0]+9}" y="${Math.max(a[1],14)+4}" font-size="12" fill="var(--muted)">awal ${h[0]}</text><text x="${z[0]-9}" y="${Math.min(z[1],140)-9}" font-size="12" text-anchor="end" fill="var(--muted)">akhir ${h[h.length-1]}</text><text x="14" y="162" font-size="11" fill="var(--muted)">${D.acuan?"Konvergensi F(x) terbaik (skala log)":"Konvergensi Cost(x) terbaik (skala log)"}</text></svg>`;
+const ks=[...new Set(D.jadwal.map(x=>x.kelas))].sort();if(!ks.includes(K))K=ks[0];
+$("tabs").innerHTML=ks.map(k=>`<button class="${k==K?"on":""}" onclick="K='${k}';show()">${k}</button>`).join("");
+const rows=[...new Set(D.jadwal.map(x=>x.slot))].sort((a,b)=>a-b);
+let t="<table><thead><tr><th>Jam</th>"+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr></thead><tbody>";
+const own=D.jadwal.filter(x=>x.kelas==K);
+for(const s of rows){const j=D.jadwal.find(x=>x.slot==s).jam;t+=`<tr><th>${j}</th>`;
+for(let d=0;d<5;d++){const x=own.find(e=>e.hari==d&&e.slot==s);t+=x?`<td class="c" style="background:${tone(x.mk)}"><b>${x.mk}</b><small>${x.dosen} · ${x.ruang}</small></td>`:"<td></td>"}t+="</tr>"}
+$("tbl").innerHTML=t+"</tbody></table>";
+let c=D.konflik.length?`<div class="banner bad"><b>${D.konflik.length} konflik hard tersisa</b><ul>${D.konflik.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:'<div class="banner ok"><b>Tidak ada konflik hard.</b> Jadwal valid.</div>';
+if(D.has_final)c+=D.perbedaan.length?`<div class="banner plain"><b>${D.perbedaan.length} sesi berbeda dari jadwal acuan</b><ul>${D.perbedaan.slice(0,15).map(x=>`<li>${x}</li>`).join("")}</ul></div>`:'<div class="banner ok">Identik dengan jadwal acuan.</div>';
+$("conf").innerHTML=c}
+</script></body></html>
